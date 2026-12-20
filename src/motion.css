@@ -1,0 +1,26 @@
+#mode:hover{text-decoration:none}
+/* Keep the header and reading controls stationary between pages. */
+.track-missing{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
+.track-missing .end{margin-block:0}
+@media (prefers-reduced-motion:no-preference){
+  .track-shell>main:not(.manual),.manual>article{
+    animation:track-enter .24s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes track-enter{from{opacity:.35;translate:0 8px}to{opacity:1;translate:0 0}}
+  .manual>article.anchored,.manual>article:has(:target){animation:none}
+  .drawer[open]{animation:track-drawer .18s ease-out}
+  #site-menu[open]{--drawer-shift:12px}
+  @keyframes track-drawer{from{opacity:0;translate:var(--drawer-shift,-12px) 0}}
+  .bar nav a{transition:border-color .18s}
+  .track-mode::view-transition-old(root),
+  .track-mode::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  .track-mode::view-transition-new(root){
+    animation:track-reveal .38s cubic-bezier(.22,.61,.36,1) both;
+  }
+  @keyframes track-reveal{
+    from{clip-path:circle(0 at var(--mode-x) var(--mode-y))}
+    to{clip-path:circle(145vmax at var(--mode-x) var(--mode-y))}
+  }
+  .track-fade :is(.bar,.manual,.panel,.hero,.downloads,.track-missing,.reading-tools),
+  body.track-fade,.track-fade .p1{transition:background-color .24s,color .24s}
+}
