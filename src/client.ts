@@ -1,4 +1,4 @@
-import {trackReading} from './reading.js'
+import {trackReading} from './reading.ts'
 import {defineClientConfig} from 'vuepress/client'
 import Layout from './Layout.vue'
 import VideoEmbed from './VideoEmbed.vue'

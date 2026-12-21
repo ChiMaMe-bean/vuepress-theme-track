@@ -1,4 +1,7 @@
-import {prepareReading} from './reading.js'
+import type {UserConfig} from 'vite'
+import type {ThemeObject} from 'vuepress/core'
+import type {SearchEntry} from './types.ts'
+import {prepareReading} from './reading.ts'
 import {fileURLToPath} from 'node:url'
 import {isAbsolute} from 'node:path'
 import {markdownHintPlugin} from '@vuepress/plugin-markdown-hint'
@@ -6,7 +9,7 @@ import container from 'markdown-it-container'
 import {mark} from '@mdit/plugin-mark'
 
 // Share the same initial canvas and preference across dev and static HTML.
-const appearanceHead=[
+const appearanceHead: ['script'|'style', Record<string,string>, string][]=[
   ['script', {id:'track-appearance'}, `(function(){
     var root=document.documentElement, mode;
     if(root.hasAttribute('data-track-mode'))return;
@@ -19,11 +22,11 @@ const appearanceHead=[
   ['style', {id:'track-canvas'}, 'html{color-scheme:light;background:#f5f7fa}html.dark{color-scheme:dark;background:#10141b}']
 ]
 
-export function trackTheme({site}){
+export function trackTheme({site}:{site:string}):ThemeObject{
   if(!isAbsolute(site)) throw new TypeError('Expected absolute site module path')
   return {
     name:'vuepress-theme-track',
-    clientConfigFile:fileURLToPath(new URL('./client.js',import.meta.url)).replaceAll('\\','/'),
+    clientConfigFile:fileURLToPath(new URL('./client.ts',import.meta.url)).replaceAll('\\','/'),
     alias:{'@track-site':site.replaceAll('\\','/')},
     plugins:[markdownHintPlugin({alert:true,injectStyles:false})],
     onInitialized(app){
@@ -31,7 +34,7 @@ export function trackTheme({site}){
     },
     // VuePress dev serves a bare HTML shell before the client creates its head.
     extendsBundlerOptions(options){
-      const vite=options.viteOptions??={}
+      const vite=(options.viteOptions??={}) as UserConfig
       vite.plugins??=[]
       vite.plugins.push({
         name:'track-appearance',
@@ -45,7 +48,8 @@ export function trackTheme({site}){
       if(page.path==='/404.html')page.data.title=page.title='404 · 找不到这个页面'
     },
     extendsMarkdown(md){
-      md.use(container,'center').use(mark)
+      // The container typings use markdown-it's CJS definitions; VuePress uses ESM.
+      md.use(container as unknown as (parser:typeof md, name:string)=>void,'center').use(mark)
       md.inline.ruler.before('text','bili',(state,silent)=>{
         const m=/^@\[bilibili\]\((BV[a-zA-Z0-9]{10})\)/.exec(state.src.slice(state.pos))
         if(!m)return false
@@ -56,7 +60,7 @@ export function trackTheme({site}){
       md.renderer.rules.bili=(tokens,i)=>'<VideoEmbed bid="'+tokens[i].content+'"/>'
     },
     async onPrepared(app){
-      const entries=app.pages.filter(p=>p.filePathRelative).map(p=>({
+      const entries:SearchEntry[]=app.pages.filter(p=>p.filePathRelative).map(p=>({
         title:p.title,path:p.path,
         text:p.contentRendered.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()
       }))

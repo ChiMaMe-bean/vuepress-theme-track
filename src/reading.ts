@@ -1,9 +1,16 @@
+import type {useRouter} from 'vuepress/client'
+
+interface Resume { y?: number; hash: string }
+declare global {
+  interface Window { trackResume?: Resume }
+}
+
 // Also used in the document head, before native fragment scrolling.
 export function prepareReading(){
-  if(window.trackResume || performance.getEntriesByType('navigation')[0]?.type!=='reload')return
-  let reading
+  if(window.trackResume || (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type!=='reload')return
+  let reading:{url:string;y:number}|null|undefined
   try{
-    reading=JSON.parse(sessionStorage.getItem('track-reading'))
+    reading=JSON.parse(sessionStorage.getItem('track-reading')||'null')
     sessionStorage.removeItem('track-reading')
   }catch{}
   const y=reading?.url===location.href ? reading.y : undefined
@@ -15,8 +22,8 @@ export function prepareReading(){
 
 // Keep the exact reading position in this history entry, and only the
 // shareable section in the URL. Passive scrolling must not add Back steps.
-export function trackReading(router){
-  let headings=[], frame=0, restoring=false, ready=false
+export function trackReading(router:ReturnType<typeof useRouter>){
+  let headings:HTMLElement[]=[], frame=0, restoring=false, ready=false
   // A running dev server may still serve the previous head during HMR.
   prepareReading()
   const resume=window.trackResume
@@ -30,7 +37,7 @@ export function trackReading(router){
     }
     if(!saved && to.hash && matchMedia('(max-width:1020px)').matches)
       return {el:to.hash,top:64}
-    return original(to,from,saved)
+    return original?.(to,from,saved)
   }
   function update(){
     frame=0
@@ -53,17 +60,17 @@ export function trackReading(router){
       sessionStorage.setItem('track-reading',JSON.stringify({url:location.href,y:scrollY}))
     }catch{/* Storage may be disabled. */}
   })
-  function restore(){
+  function restore(resume:Resume){
     if(resume.hash)history.replaceState(history.state,'',location.pathname+location.search+resume.hash)
-    let target=resume.y,anchor
-    if(target==null){
+    let target:number,anchor:HTMLElement|null=null
+    if(resume.y==null){
       let id=resume.hash.slice(1)
       try{id=decodeURIComponent(id)}catch{}
       anchor=document.getElementById(id)
       if(!anchor)return
-      target=anchorTop()
-    }
-    function anchorTop(){
+      target=anchorTop(anchor)
+    }else target=resume.y
+    function anchorTop(anchor:HTMLElement){
       return scrollY+anchor.getBoundingClientRect().top-(parseFloat(getComputedStyle(anchor).scrollMarginTop)||0)
     }
     if(matchMedia('(prefers-reduced-motion: reduce)').matches || !document.querySelector('.manual article')){
@@ -81,11 +88,11 @@ export function trackReading(router){
       addEventListener(type,finish,{passive:true,signal:controller.signal})
     scrollTo({top:0,behavior:'instant'})
     const duration=Math.min(760,500+target/40)
-    let start
-    function step(now){
+    let start:number|undefined
+    function step(now:number){
       if(!restoring)return
       // Images above an anchor can finish loading during the scroll.
-      if(anchor)target=anchorTop()
+      if(anchor)target=anchorTop(anchor)
       start??=now
       const t=Math.min(1,(now-start)/duration)
       scrollTo({top:Math.round(target*t*t*(3-2*t)),behavior:'instant'})
@@ -97,9 +104,9 @@ export function trackReading(router){
   router.afterEach((to,from)=>{
     ready=false
     requestAnimationFrame(()=>{
-      headings=[...document.querySelectorAll('.manual article :is(h2,h3,h4)[id]')]
+      headings=[...document.querySelectorAll<HTMLElement>('.manual article :is(h2,h3,h4)[id]')]
       ready=true
-      if(!from.matched.length && resume)restore()
+      if(!from.matched.length && resume)restore(resume)
     })
   })
 }

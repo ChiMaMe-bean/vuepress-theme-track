@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import {ref} from 'vue'
 defineProps({bid:String})
 const playing=ref(false)

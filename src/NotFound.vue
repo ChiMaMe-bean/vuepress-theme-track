@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import {withBase} from 'vuepress/client'
 defineEmits(['search'])
 </script>
