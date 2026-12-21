@@ -2,6 +2,9 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #search svg,.reading-tools{display:none}
 .chapter-side{position:sticky;top:24px;align-self:start}
+.chapter-side,.toc{scrollbar-gutter:stable}
+.chapter-side a:is(.active,:hover){position:relative;isolation:isolate;background:transparent}
+.chapter-side a:is(.active,:hover)::before{content:"";position:absolute;inset:1px 8px 1px 0;z-index:-1;background:var(--soft);border-radius:4px;pointer-events:none}
 .manual article{width:100%;max-width:720px;justify-self:center}
 .manual article :is(p,li){line-height:1.85;margin-block:14px}
 .manual article pre{max-width:100%;overflow-x:auto;white-space:pre}
@@ -111,3 +114,16 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 .demo .chart{margin-right:0;padding-right:12px}
+
+.manual :is(.toc,.drawer) a.outline-link{padding-left:calc(10px + var(--depth) * 14px);padding-right:4px}
+.manual .toc a.outline-root:not(:hover){font-weight:500;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ @supports (interpolate-size:allow-keywords){
+  .manual :is(.chapter-side,.drawer) details::details-content{
+   interpolate-size:allow-keywords;
+   height:0;overflow:clip;
+   transition:height .26s ease,content-visibility .26s allow-discrete;
+  }
+  .manual :is(.chapter-side,.drawer) details[open]::details-content{height:auto}
+ }
+}

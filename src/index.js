@@ -1,8 +1,23 @@
+import {prepareReading} from './reading.js'
 import {fileURLToPath} from 'node:url'
 import {isAbsolute} from 'node:path'
 import {markdownHintPlugin} from '@vuepress/plugin-markdown-hint'
 import container from 'markdown-it-container'
 import {mark} from '@mdit/plugin-mark'
+
+// Share the same initial canvas and preference across dev and static HTML.
+const appearanceHead=[
+  ['script', {id:'track-appearance'}, `(function(){
+    var root=document.documentElement, mode;
+    if(root.hasAttribute('data-track-mode'))return;
+    try{mode=localStorage.getItem('track-theme')}catch(e){}
+    var dark=mode==='dark'||(mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    root.dataset.trackMode=dark?'dark':'light';
+    root.classList.toggle('dark',dark);
+    (${prepareReading.toString()})()
+  })()`],
+  ['style', {id:'track-canvas'}, 'html{color-scheme:light;background:#f5f7fa}html.dark{color-scheme:dark;background:#10141b}']
+]
 
 export function trackTheme({site}){
   if(!isAbsolute(site)) throw new TypeError('Expected absolute site module path')
@@ -11,6 +26,21 @@ export function trackTheme({site}){
     clientConfigFile:fileURLToPath(new URL('./client.js',import.meta.url)).replaceAll('\\','/'),
     alias:{'@track-site':site.replaceAll('\\','/')},
     plugins:[markdownHintPlugin({alert:true,injectStyles:false})],
+    onInitialized(app){
+      if(!app.env.isDev)app.siteData.head.unshift(...appearanceHead)
+    },
+    // VuePress dev serves a bare HTML shell before the client creates its head.
+    extendsBundlerOptions(options){
+      const vite=options.viteOptions??={}
+      vite.plugins??=[]
+      vite.plugins.push({
+        name:'track-appearance',
+        apply:'serve',
+        transformIndexHtml(){
+          return appearanceHead.map(([tag,attrs,children])=>({tag,attrs,children,injectTo:'head-prepend'}))
+        }
+      })
+    },
     extendsPage(page){
       if(page.path==='/404.html')page.data.title=page.title='404 · 找不到这个页面'
     },

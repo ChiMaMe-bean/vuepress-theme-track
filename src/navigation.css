@@ -62,3 +62,29 @@
  .drawer header button:is(:active,[data-pressed]),
  #site-menu :is(button,a):is(:active,[data-pressed]){background:color-mix(in srgb,var(--blue) 16%,var(--paper))}
 }
+
+.bar :is(a,button):hover,#site-menu :is(a,button):hover{text-decoration:none}
+.bar nav a{position:relative;isolation:isolate}
+.bar nav a::after{
+  content:"";position:absolute;z-index:-1;inset:calc(50% - 18px) -7px;
+  border-radius:7px;background:var(--soft);opacity:0;pointer-events:none;
+}
+@media(hover:hover){
+  .bar nav a:hover,.bar .brand:hover,.bar #search:hover,#site-menu a:hover{color:var(--blue)}
+  .bar nav a:hover::after,.bar nav a:focus-visible::after{opacity:1}
+  .bar nav a[aria-current]:hover::after,#site-menu a[aria-current]:hover{
+    background:color-mix(in srgb,var(--blue) 14%,var(--paper))
+  }
+  .bar #search:hover{border-color:var(--blue)}
+  #site-menu a:not([aria-current]):hover{background:var(--soft)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .bar nav a::after{transition:opacity .18s ease-out}
+}
+
+.bar .github{display:grid;place-items:center;width:34px;height:44px;color:var(--ink)}
+.bar .github svg{align-self:center;width:20px;height:20px;fill:#000;stroke:none}
+html.dark .bar .github svg{fill:#fff}
+.bar .github:hover{background:var(--soft);border-radius:6px}
+@media(max-width:1020px){.bar .github{display:none}}
+.p0>main{padding-bottom:clamp(32px,4vw,60px)}

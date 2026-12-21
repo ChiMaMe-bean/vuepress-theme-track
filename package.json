@@ -1,6 +1,6 @@
 {
   "name": "vuepress-theme-track",
-  "version": "0.1.4",
+  "version": "0.1.11",
   "type": "module",
   "exports": "./src/index.js",
   "files": [
