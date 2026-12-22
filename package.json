@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./icon": "./src/TrackIcon.vue",
     "./types": "./src/types.ts"
   },
   "files": [

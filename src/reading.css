@@ -3,8 +3,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #search svg,.reading-tools{display:none}
 .chapter-side{position:sticky;top:24px;align-self:start}
 .chapter-side,.toc{scrollbar-gutter:stable}
-.chapter-side a:is(.active,:hover){position:relative;isolation:isolate;background:transparent}
-.chapter-side a:is(.active,:hover)::before{content:"";position:absolute;inset:1px 8px 1px 0;z-index:-1;background:var(--soft);border-radius:4px;pointer-events:none}
+.chapter-side a:is(.active,:hover,[data-pressed]){position:relative;isolation:isolate;background:transparent}
+.chapter-side a:is(.active,:hover,[data-pressed])::before{content:"";position:absolute;inset:1px 8px 1px 0;z-index:-1;background:var(--soft);border-radius:4px;pointer-events:none}
 .manual article{width:100%;max-width:720px;justify-self:center}
 .manual article :is(p,li){line-height:1.85;margin-block:14px}
 .manual article pre{max-width:100%;overflow-x:auto;white-space:pre}

@@ -15,7 +15,7 @@ export interface TrackSite {
   logo: string
   github: string
   downloadPath: string
-  navigation: readonly (readonly [string, string])[]
+  navigation: readonly (readonly [label:string, href:string, icon?:import('./TrackIcon.vue').IconName, group?:'more'])[]
   currentLink(path: string): string
   orderChapters(pages: SearchEntry[]): SearchEntry[]
 }

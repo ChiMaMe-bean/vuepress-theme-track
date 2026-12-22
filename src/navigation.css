@@ -13,7 +13,7 @@
 .actions .primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:9px 22px;font-size:16px}
 .actions .primary svg{width:18px;height:18px;align-self:center;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .actions a:not(.primary){padding:8px 0;border:none;font-size:15px}
-#site-menu{margin-left:auto;margin-right:0}
+#site-menu,.drawer.from-right{margin-left:auto;margin-right:0}
 #site-menu a[aria-current]{font-weight:600;color:var(--blue);background:var(--soft)}
 @media(max-width:1020px){
  .bar .wrap{height:56px;flex-wrap:nowrap;gap:0;padding:0}
@@ -29,10 +29,45 @@
 @media(max-width:710px){.split{grid-template-columns:1fr;gap:20px}}
 
 
-/* Keep the five original destinations together across both navigation layouts. */
-.bar nav a{white-space:nowrap}
-.bar nav a:nth-child(7){position:relative}
-.bar nav a:nth-child(7)::before{content:'';position:absolute;left:calc(clamp(16px,2vw,30px) / -2);top:calc(50% - 8px);height:16px;border-left:1px solid var(--line)}
+/* Use the same destinations on desktop and mobile. */
+.bar .brand,.bar nav a{white-space:nowrap}
+.bar nav a,#site-menu a{display:flex;align-items:center;gap:6px}
+#site-menu a{gap:12px;--icon-size:18px}
+.more-nav{position:relative;height:100%;z-index:5}
+.more-nav summary{
+  display:flex;align-items:center;gap:8px;height:100%;font-weight:400;
+  padding:0;border-bottom:2px solid transparent;list-style:none;
+}
+.more-nav summary::-webkit-details-marker{display:none}
+.more-nav summary::after{
+  content:"";width:6px;height:6px;margin:-3px 2px 0 0;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+}
+.more-nav[open] summary::after{transform:rotate(225deg);margin-top:3px}
+.more-nav[open] summary,.more-nav summary.current{color:var(--blue)}
+.more-nav summary.current{font-weight:600;border-color:currentColor}
+.more-links{
+  position:absolute;top:calc(100% - 5px);right:-12px;width:168px;
+  padding:6px;background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 24px #101a321a
+}
+@media(prefers-reduced-motion:no-preference){
+  .more-nav summary::after{transition:transform .22s ease,margin-top .22s ease}
+  .more-links{transition:opacity .16s ease,transform .16s ease}
+  .more-nav:not([open]) .more-links{
+    opacity:0;transform:translateY(-6px);pointer-events:none
+  }
+  .more-nav[open] .more-links{
+    transition-duration:.22s;transition-timing-function:cubic-bezier(.2,.7,.3,1)
+  }
+  /* Keep the native details content painted until the exit finishes. */
+  .more-nav::details-content{transition:content-visibility .16s allow-discrete}
+  @starting-style{
+    .more-nav[open] .more-links{opacity:0;transform:translateY(-6px)}
+  }
+}
+.bar .more-links a{height:44px;gap:10px;padding:0 12px;border:0;border-radius:6px}
+.more-links a:is(:hover,:focus-visible,[aria-current]){background:var(--soft);color:var(--blue)}
 #site-menu a:nth-of-type(2),#site-menu a:nth-of-type(7){margin-top:7px;position:relative}
 #site-menu a:is(:nth-of-type(2),:nth-of-type(7))::before{
  content:"";position:absolute;left:0;right:0;top:-4px;border-top:1px solid var(--line)
@@ -41,7 +76,6 @@
 @media(min-width:1021px) and (max-width:1199px){
  .bar .wrap{gap:10px}
  .bar nav{gap:16px;font-size:14px}
- .bar nav a:nth-child(7)::before{left:-8px}
  .bar #search span{display:none}
  .bar #search{height:44px;background:transparent;border:0}
 }
@@ -50,41 +84,78 @@
  .drawer a,.drawer summary{border-radius:6px}
  #menu,.reading-tools button,.drawer header button,#site-menu a{
    border-radius:6px;
-   -webkit-tap-highlight-color:transparent;
  }
  .drawer header button{
    display:grid;place-items:center;padding:0;line-height:1;text-decoration:none;
  }
  /* Center the ink of the existing multiplication sign inside its hit area. */
  .drawer header button span{transform:translateY(-.1em)}
- .bar #menu:is(:active,[data-pressed]),
- .reading-tools button:is(:active,[data-pressed]),
- .drawer header button:is(:active,[data-pressed]),
- #site-menu :is(button,a):is(:active,[data-pressed]){background:color-mix(in srgb,var(--blue) 16%,var(--paper))}
 }
 
 .bar :is(a,button):hover,#site-menu :is(a,button):hover{text-decoration:none}
-.bar nav a{position:relative;isolation:isolate}
-.bar nav a::after{
+.bar nav>a,.more-nav summary{position:relative;isolation:isolate}
+.bar nav>a::before,.more-nav summary::before{
   content:"";position:absolute;z-index:-1;inset:calc(50% - 18px) -7px;
   border-radius:7px;background:var(--soft);opacity:0;pointer-events:none;
 }
 @media(hover:hover){
   .bar nav a:hover,.bar .brand:hover,.bar #search:hover,#site-menu a:hover{color:var(--blue)}
-  .bar nav a:hover::after,.bar nav a:focus-visible::after{opacity:1}
-  .bar nav a[aria-current]:hover::after,#site-menu a[aria-current]:hover{
+  .bar nav>a:is(:hover,:focus-visible)::before,.more-nav summary:is(:hover,:focus-visible)::before{opacity:1}
+  .bar nav>a[aria-current]:hover::before,#site-menu a[aria-current]:hover{
     background:color-mix(in srgb,var(--blue) 14%,var(--paper))
   }
   .bar #search:hover{border-color:var(--blue)}
   #site-menu a:not([aria-current]):hover{background:var(--soft)}
 }
 @media(prefers-reduced-motion:no-preference){
-  .bar nav a::after{transition:opacity .18s ease-out}
+  .bar nav>a::before,.more-nav summary::before{transition:opacity .18s ease-out}
 }
 
 .bar .github{display:grid;place-items:center;width:34px;height:44px;color:var(--ink)}
-.bar .github svg{align-self:center;width:20px;height:20px;fill:#000;stroke:none}
-html.dark .bar .github svg{fill:#fff}
+.github-mark{align-self:center;width:20px;height:20px;fill:#000;stroke:none}
+html.dark .github-mark{fill:#fff}
 .bar .github:hover{background:var(--soft);border-radius:6px}
 @media(max-width:1020px){.bar .github{display:none}}
 .p0>main{padding-bottom:clamp(32px,4vw,60px)}
+
+.manual summary .track-icon,.toc b .track-icon,#drawer-title .track-icon{margin-right:7px}
+.manual details[open]>summary .track-icon{color:var(--blue)}
+.manual .chapter-heading{position:relative;display:flex;align-items:flex-start;line-height:1.65;text-wrap:balance}
+.manual .chapter-heading:has(br)::after{position:absolute;right:0;bottom:1.2em}
+@media(max-width:360px){
+  .manual .drawer{padding-inline:12px}
+  .manual .chapter-heading{font-size:14px}
+}
+.chapter-heading::-webkit-details-marker{display:none}
+.manual .chapter-heading .track-icon{align-self:flex-start;margin-top:.26em}
+.chapter-heading::after{
+  content:"";width:6px;height:6px;flex:none;margin:.5em 4px 0 auto;
+  border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)
+}
+details[open]>.chapter-heading::after{transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){.chapter-heading::after{transition:transform .22s}}
+
+.panel h2 .track-icon{--icon-size:19px;margin-right:8px;color:var(--blue)}
+.downloads .item>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;--icon-size:16px}
+@media(max-width:380px){
+  .downloads .item>a{gap:4px;padding-inline:6px;--icon-size:15px}
+}
+
+/* Replace the browser's rectangular touch overlay with feedback on the target. */
+.track-shell :where(a[href],button,summary,[role="button"]){
+  -webkit-tap-highlight-color:transparent;
+}
+/* Use the control's own radius and replace hover color instead of layering a tint. */
+:where(.track-shell :is(a[href],button,summary):not(.bar nav>a,.more-nav summary)){
+  border-radius:6px;
+}
+.track-shell :where(a[href],button,summary)[data-pressed]:not(.primary,.back-top,.bar nav>a,.more-nav summary,.chapter-side a){
+  background-color:color-mix(in srgb,var(--blue) 16%,var(--paper))!important;
+}
+.track-shell :is(.primary,img[role="button"])[data-pressed]{filter:brightness(.86)}
+
+/* Press the same inset surface as hover, not the full navigation hit area. */
+.bar nav>a[data-pressed]::before,.more-nav summary[data-pressed]::before,
+.chapter-side a[data-pressed]::before{
+  opacity:1;background:color-mix(in srgb,var(--blue) 20%,var(--paper))
+}
